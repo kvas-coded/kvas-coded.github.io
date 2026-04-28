@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Art Gallery with Sliding Menu</title>
+    <link rel="icon" href="https://magicbrew.neocities.org/img/iconic.ico" type="image/x-icon">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        /* --- ШРИФТИ --- */
+        @font-face {
+            font-family: DepartureMono-Regular; 
+            src: url(https://magicbrew.neocities.org/font/DepartureMono-Regular.woff2) format("woff2"),
+                 url(https://magicbrew.neocities.org/font/DepartureMono-Regular.woff) format("woff");
+            font-weight: normal; 
+            font-style: normal; 
+        }
+        
+        /* --- ЗМІННІ --- */
+        :root {
+            --main-green: #ccffcc;
+            --dark-green: #008000;
+            --main-orange: #ff6600;
+            --bg-color: #ffffff;
+            --border-style: 4px outset var(--main-orange);
+            --border-hover: 4px inset var(--dark-green);
+            --sidebar-width: 280px; 
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background-color: var(--bg-color);
+            overflow-x: hidden; /* Ховаємо горизонтальний скрол */
+            font-family: DepartureMono-Regular, monospace;
+        }
+
+        /* --- ТИПОГРАФІКА (Глобальна) --- */
+        h1, h2, h3 {
+            text-transform: uppercase;
+            line-height: 1.5;
+            color: white;
+            font-size: 16px;
+            margin-bottom: 20px;
+            text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+        }
+
+        p {
+            color: white;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+        }
+
+        a {
+            color: var(--main-orange);
+            text-decoration: underline;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        a:hover {
+            background-color: var(--main-orange);
+            color: white;
+            text-decoration: none;
+        }
+
+        hr {
+            border: 0;
+            border-top: 2px dashed var(--main-orange);
+            margin: 30px 0;
+        }
+
+        /* --- ЛОГІКА СЛАЙДЕРА (Сайдбар) --- */
+        
+        /* Невидима зона зліва для активації */
+        .hover-trigger {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px; 
+            height: 100%;
+            z-index: 9999;
+            background: transparent; 
+        }
+
+        /* Контейнер сайдбару */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: calc(var(--sidebar-width) * -1); /* Сховано */
+            width: var(--sidebar-width);
+            height: 100vh;
+            
+            /* Дозволяємо закладці виходити за межі */
+            overflow: visible; 
+            
+            /* Стилі фону */
+            background-color: #2b3d16;
+            background-image: 
+                linear-gradient(rgba(0,0,0,0.5) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,0.5) 1px, transparent 1px),
+                conic-gradient(#111a05 90deg, transparent 90deg),
+                conic-gradient(rgba(100, 140, 20, 0.4) 90deg, transparent 90deg);
+            background-size: 5px 5px, 5px 5px, 10px 10px, 20px 20px;
+            background-blend-mode: normal;
+            
+            border-right: var(--border-style);
+            
+            /* Колір тексту всередині сайдбару - БІЛИЙ */
+            color: white;
+
+            /* Повільна анімація (0.8s) */
+            transition: left 0.8s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.8s; 
+            z-index: 10000;
+        }
+
+        /* Внутрішній скрол сайдбару */
+        .sidebar-scroll {
+            height: 100%;
+            overflow-y: auto;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        /* Відкриття панелі */
+        .hover-trigger:hover ~ .sidebar,
+        .sidebar:hover,
+        .bookmark:hover {
+            left: 0;
+            box-shadow: 10px 0 30px rgba(0,0,0,0.7);
+        }
+
+        /* --- ЗАКЛАДКА --- */
+        .bookmark {
+            position: absolute;
+            top: 40px;
+            right: -34px; /* Ширина закладки + трохи нахлесту */
+            width: 30px;
+            height: 130px; /* Вертикальна закладка */
+            background-color: var(--main-orange);
+            border: 2px solid black;
+            border-left: none;
+            border-top-right-radius: 10px;
+            border-bottom-right-radius: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 4px 4px 5px rgba(0,0,0,0.5);
+        }
+        
+        /* Текст або іконка на закладці */
+        .bookmark span {
+            writing-mode: vertical-rl; /* Вертикальний текст */
+            text-orientation: mixed;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        /* Зображення закладки (опціонально) */
+        .bookmark img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-top-right-radius: 8px;
+            border-bottom-right-radius: 8px;
+            display: none; /* Змініть на block, якщо є картинка */
+        }
+
+        /* --- НАВІГАЦІЯ В САЙДБАРІ --- */
+        .nav-list {
+            padding: 0;
+            list-style-type: none;
+            margin-top: 40px;
+        }
+
+        .nav-item {
+            margin-bottom: 15px;
+            background: white;
+            border: 2px solid black;
+            padding: 5px;
+            box-shadow: 4px 4px 0px 0px rgba(0,0,0,0.2);
+        }
+        
+        /* Текст посилань у білих блоках має бути темним або кольоровим */
+        .nav-item a {
+            color: black;
+            text-decoration: none;
+            display: block;
+        }
+        
+        .nav-item a:hover {
+            background-color: var(--main-orange);
+            color: white;
+        }
+
+        /* --- ОСНОВНИЙ КОНТЕНТ (ГАЛЕРЕЯ) --- */
+        .main-content {
+            width: 100%;
+            min-height: 100vh;
+            padding: 40px;
+            box-sizing: border-box;
+            color: white;
+            background-image: url('https://magicbrew.neocities.org/img/bgLR.jpg');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-position: center;
+        }
+
+        /* Сітка галереї */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .gallery-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: var(--border-style);
+            padding: 10px;
+            background: #f0f0f0;
+            transition: all 0.1s;
+        }
+
+        .gallery-item:hover {
+            border: var(--border-hover);
+            background: #e0ffe0;
+        }
+
+        .gallery-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            image-rendering: pixelated; 
+            margin-bottom: 10px;
+            border: 2px solid black;
+            cursor: pointer;
+        }
+
+        .caption {
+            font-size: 10px;
+            text-align: center;
+            color: #333;
+            margin-top: 5px;
+            text-shadow: none; /* Прибираємо тінь тексту для підписів у світлих блоках */
+        }
+
+        /* --- МОДАЛЬНЕ ВІКНО --- */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 20000; /* Вище ніж сайдбар */
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.9);
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            margin: auto;
+            display: block;
+            max-width: 90%;
+            max-height: 85vh;
+            border: 4px solid var(--main-green);
+            box-shadow: 0 0 20px var(--main-orange);
+            image-rendering: pixelated;
+        }
+
+        .close {
+            position: absolute;
+            top: 20px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .close:hover, .close:focus {
+            color: var(--main-orange);
+            text-decoration: none;
+        }
+
+        #caption-text {
+            margin: 10px auto;
+            display: block;
+            width: 80%;
+            max-width: 700px;
+            text-align: center;
+            color: #ccc;
+            padding: 10px 0;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hover-trigger"></div>
+
+    <aside class="sidebar">
+        <div class="bookmark">
+            <span>MENU</span> 
+            </div>
+
+        <div class="sidebar-scroll">
+            <div style="width: 100px; height: 100px; background: white; border: 2px solid black; margin: 0 auto; display: flex; align-items: center; justify-content: center;">
+                <img src="https://magicbrew.neocities.org/img/floaty.png" width="110" height="110" alt="Avatar">
+            </div>
+            
+            <br>
+            <h2>Abracadabra, my fellow fellas!</h2>
+            <p>This is my gallery, still in progress of making. Be my guest!</p>
+            
+            <nav>
+                <div class="nav-list">
+                    <div class="nav-item"><a href="https://magicbrew.neocities.org/newindex">Home</a></div>
+                    <div class="nav-item"><a href="https://magicbrew.neocities.org/gallery2">Art Gallery</a></div>
+                    <div class="nav-item"><a href="https://magicbrew.neocities.org/gallery">Photo Gallery</a></div>
+                    <div class="nav-item"><a href="#">Socials</a></div>
+                    <div class="nav-item"><a href="#">Stuff</a></div>
+                </div>
+            </nav>
+
+            <br>
+            <p style="font-size: 10px;">Hello<br>world!</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <h1>Down there!</h1>
+        <p>(nikon d5100)</p>
+        
+        <hr>
+
+        <div class="gallery-grid">
+            <div class="gallery-item">
+                <img src="art/DSC_0110.jpg" loading="lazy" alt="Image 1" class="gallery-img" onclick="openModal(this)">
+                <div class="caption"><a href="#" onclick="openModalFromLink(this); return false;">view_full.jpg</a></div>
+            </div>
+
+            <div class="gallery-item">
+                <img src="art/20240915_134449.jpg" loading="lazy" alt="Image 2" class="gallery-img" onclick="openModal(this)">
+                <div class="caption"><a href="#" onclick="openModalFromLink(this); return false;">view_full.jpg</a></div>
+            </div>
+
+            <div class="gallery-item">
+                <img src="art/20240221_213849.jpg" loading="lazy" alt="Image 3" class="gallery-img" onclick="openModal(this)">
+                <div class="caption"><a href="#" onclick="openModalFromLink(this); return false;">view_full.jpg</a></div>
+            </div>
+
+            <div class="gallery-item">
+                <img src="art/aaasfad.jpg" loading="lazy" alt="Image 4" class="gallery-img" onclick="openModal(this)">
+                <div class="caption"><a href="#" onclick="openModalFromLink(this); return false;">view_full.jpg</a></div>
+            </div>
+            
+            <div class="gallery-item">
+                <img src="art/asdf.jpg" loading="lazy" alt="Image 5" class="gallery-img" onclick="openModal(this)">
+                <div class="caption"><a href="#" onclick="openModalFromLink(this); return false;">view_full.jpg</a></div>
+            </div>
+        </div>
+
+        <hr>
+        
+        <p style="text-align: center; font-size: 10px;">
+            <a href="#">Back to top</a> | <a href="#">Webring</a>
+        </p>
+    </main>
+
+    <div id="imageModal" class="modal" onclick="closeModal()">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <img class="modal-content" id="img01">
+        <div id="caption-text"></div>
+    </div>
+
+    <script>
+        var modal = document.getElementById("imageModal");
+        var modalImg = document.getElementById("img01");
+        var captionText = document.getElementById("caption-text");
+
+        function openModal(imgElement) {
+            modal.style.display = "flex";
+            modalImg.src = imgElement.src;
+            captionText.innerHTML = imgElement.alt;
+        }
+
+        function openModalFromLink(linkElement) {
+            var galleryItem = linkElement.closest('.gallery-item');
+            var imgElement = galleryItem.querySelector('.gallery-img');
+            
+            if (imgElement) {
+                modal.style.display = "flex";
+                modalImg.src = imgElement.src;
+                captionText.innerHTML = imgElement.alt || "Full View";
+            }
+        }
+
+        function closeModal() {
+            modal.style.display = "none";
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === "Escape") {
+                closeModal();
+            }
+        });
+    </script>
+
+</body>
+</html>

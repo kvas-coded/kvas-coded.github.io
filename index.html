@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+   <meta charset="UTF-8">
+  <title>Home</title>
+
+  <link rel="stylesheet" href="style_v2.css">
+  <link rel="icon" href="https://magicbrew.neocities.org/img/iconic.ico" type="image/x-icon">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://magicbrew.neocities.org/img/iconic.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="https://magicbrew.neocities.org/img/iconic.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="https://magicbrew.neocities.org/img/iconic.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+       
+  @font-face {
+  font-family: DepartureMono-Regular; 
+  src: url(https://magicbrew.neocities.org/font/DepartureMono-Regular.woff2) format("woff2"),
+       url(https://magicbrew.neocities.org/font/DepartureMono-Regular.woff) format("woff");
+  font-weight: normal; 
+  font-style: normal; 
+  font-color: white;
+}
+        
+        /* Основні налаштування */
+        :root {
+            --main-green: #ccffcc;
+            --dark-green: #008000;
+            --main-orange: #ff6600;
+            --bg-color: #ffffff;
+            --border-style: 4px outset var(--main-orange);
+            --border-hover: 4px inset var(--dark-green);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background-color: var(--bg-color);
+            overflow: hidden;
+        }
+
+        /* Структура "Фреймів" */
+        .frame-container {
+            display: flex;
+            height: 100vh;
+            border-top: var(--border-style);
+        }
+
+.sidebar {
+            width: 280px;
+            border-right: var(--border-style);
+            padding: 20px;
+            overflow-y: auto;
+            flex-shrink: 0;
+            text-align: center;
+
+            /* 1. БАЗА: Теплий темно-зелений (оливковий підтон) */
+            background-color: #2b3d16;
+
+            background-image: 
+                /* Сітка (напівпрозорий чорний) */
+                linear-gradient(rgba(0,0,0,0.5) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,0.5) 1px, transparent 1px),
+                
+                /* Шар 1: ГЛИБОКА ТІНЬ (темний мох) */
+                /* Крок 20px - заповнює частину простору найтемнішим тоном */
+                conic-gradient(#111a05 90deg, transparent 90deg),
+                
+                /* Шар 2: СВІТЛИЙ АКЦЕНТ (тепла трава) */
+                /* Крок 30px - додає жовтувато-зелені плями (світло) */
+                conic-gradient(rgba(100, 140, 20, 0.4) 90deg, transparent 90deg);
+
+            /* 2. РОЗМІРИ (Інтерференція) */
+            background-size: 
+                5px 5px,   /* Сітка */
+                5px 5px,   /* Сітка */
+                10px 10px,   /* Тіні: повтор кожні 2 клітинки */
+                20px 20px;   /* Світло: повтор кожні 3 клітинки */
+            
+            background-blend-mode: normal;
+        }
+        /* Основний контент (Правий фрейм) */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            color: white;
+            overflow-y: auto;
+            background-image: url('https://magicbrew.neocities.org/img/bgLR.jpg');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-position: center;
+            scrollbar-width: thin;
+            scrollbar-color: var(--main-orange) var(--main-green);
+        }
+
+        /* Типографіка */
+        h1, h2, h3 {
+            text-transform: uppercase;
+            line-height: 1.5;
+            color: white;
+            font-size: 16px;
+            margin-bottom: 20px;
+              text-shadow: 
+    -1px -1px 0 #000, 
+     1px -1px 0 #000, 
+    -1px  1px 0 #000, 
+     1px  1px 0 #000;
+        }
+
+        p {
+            color: white;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+              text-shadow: 
+    -1px -1px 0 #000, 
+     1px -1px 0 #000, 
+    -1px  1px 0 #000, 
+     1px  1px 0 #000;
+        }
+
+        /* Посилання */
+        a {
+            color: var(--main-orange);
+            text-decoration: underline;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        a:hover {
+            background-color: var(--main-orange);
+            color: white;
+            text-decoration: none;
+        }
+
+        /* Навігація в сайдбарі */
+        .nav-list {
+            padding: 0;
+            list-style-type: none;
+            margin-top: 40px;
+        }
+
+        .nav-item {
+            margin-bottom: 15px;
+            background: white;
+            border: 2px solid black;
+            padding: 5px;
+            box-shadow: 4px 4px 0px 0px rgba(0,0,0,0.2);
+        }
+
+        /* Галерея */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .gallery-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: var(--border-style);
+            padding: 10px;
+            background: #f0f0f0;
+            transition: all 0.1s;
+        }
+
+        .gallery-item:hover {
+            border: var(--border-hover);
+            background: #e0ffe0;
+        }
+
+        .gallery-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            image-rendering: pixelated; 
+            margin-bottom: 10px;
+            border: 2px solid black;
+            cursor: pointer; /* Курсор вказує на клікабельність */
+        }
+
+        .caption {
+            font-size: 10px;
+            text-align: center;
+            color: #333;
+            margin-top: 5px;
+        }
+
+        hr {
+            border: 0;
+            border-top: 2px dashed var(--main-orange);
+            margin: 30px 0;
+        }
+
+        /* --- STYLES FOR MODAL (LIGHTBOX) --- */
+        .modal {
+            display: none; /* Приховано за замовчуванням */
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.9); /* Темний фон */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            margin: auto;
+            display: block;
+            max-width: 90%;
+            max-height: 85vh;
+            border: 4px solid var(--main-green);
+            box-shadow: 0 0 20px var(--main-orange);
+            image-rendering: pixelated;
+        }
+
+        /* Кнопка закриття */
+        .close {
+            position: absolute;
+            top: 20px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: var(--main-orange);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        /* Підпис в модальному вікні */
+        #caption-text {
+            margin: 10px auto;
+            display: block;
+            width: 80%;
+            max-width: 700px;
+            text-align: center;
+            color: #ccc;
+            padding: 10px 0;
+            font-size: 12px;
+        }
+
+        /* Адаптивність */
+        @media (max-width: 768px) {
+            .frame-container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: auto;
+                height: auto;
+                border-right: none;
+                border-bottom: var(--border-style);
+            }
+            .modal-content {
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="frame-container">
+    <aside class="sidebar">
+        <div style="width: 100px; height: 100px; background: white; border: 2px solid black; margin: 0 auto; display: flex; align-items: center; justify-content: center;">
+            <img src=https://magicbrew.neocities.org/img/floaty.png width=110 height=110>
+        </div>
+        
+        <br>
+        <h2>Abracadabra, my fellow fellas!</h2>
+        <p>This is my personal homepage, still in progress of making. Be my guest!</p>
+        
+        <nav>
+            <div class="nav-list">
+                <div class="nav-item"><a href="https://magicbrew.neocities.org/home">Home</a></div>
+                <div class="nav-item"><a href="https://magicbrew.neocities.org/gallery2">Art Gallery</a></div>
+                <div class="nav-item"><a href="https://pixelfed.social/kvas">Photos on Pixelfed</a></div>
+                <div class="nav-item"><a href="#">Socials</a></div>
+                <div class="nav-item"><a href="#">Stuff</a></div>
+            </div>
+        </nav>
+
+        <br>
+        <p style="font-size: 10px;">Hello<br>world!</p>
+    </aside>
+
+    <main class="main-content">
+        <h1>Main</h1>
+        <p>All things kvas!</p>
+        
+        <hr>
+<div class="feed-container" style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px;">
+    <div id="pixelfed-post" style="flex: 1; min-width: 300px; border: var(--border-style); padding: 15px; background: rgba(0, 0, 0, 0.4);">
+        <p>loading Pixelfed...</p>
+    </div>
+
+    <div id="mastodon-post" style="flex: 1; min-width: 300px; border: var(--border-style); padding: 15px; background: rgba(0, 0, 0, 0.4);">
+        <p>loading Mastodon...</p>
+    </div>
+</div>
+
+<script>
+    // Pixelfed Script
+    const PIXELFED_INSTANCE_URL = 'pixelfed.social'; 
+    const PIXELFED_USERNAME = 'kvas';
+    const pixelfedAtomUrl = `https://pixelfed.social/users/kvas.atom`;
+    const pixelfedApiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(pixelfedAtomUrl)}`;
+
+    fetch(pixelfedApiUrl)
+    .then(response => response.json())
+    .then(data => {
+        const container = document.getElementById('pixelfed-post');
+        if (data.status === 'ok' && data.items.length > 0) {
+            const latestPost = data.items[0];
+            const rawContent = latestPost.content || latestPost.description;
+            const link = latestPost.link;
+            
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = rawContent;
+            
+            const imgElements = Array.from(tempDiv.querySelectorAll('img'));
+            imgElements.forEach(img => img.remove()); 
+            
+            const textContent = tempDiv.innerHTML;
+            
+            let galleryHtml = '';
+            if (imgElements.length > 0) {
+                galleryHtml += '<div class="gallery-grid" style="margin-top: 15px;">';
+                imgElements.forEach((img, index) => {
+                    const src = img.src;
+                    const alt = img.alt || `Pixelfed Image ${index + 1}`;
+                    galleryHtml += `
+                    <div class="gallery-item">
+                        <img src="${src}" loading="lazy" alt="${alt}" class="gallery-img" onclick="openModal(this)">
+                        <div class="caption"><a href="#" onclick="openModalFromLink(this); return false;">open full</a></div>
+                    </div>`;
+                });
+                galleryHtml += '</div>';
+            }
+            
+            container.innerHTML = `
+                <h2 style="margin-top:0;">Latest from my Pixelfed</h2>
+                <div style="font-size: 14px; width: 100%; overflow: hidden;">${textContent}</div>
+                ${galleryHtml}
+                <a href="${link}" target="_blank" style="display:inline-block; margin-top:15px;">goto Pixelfed</a>
+            `;
+        } else {
+            container.innerHTML = '<p>no posts</p>';
+        }
+    })
+    .catch(error => {
+        document.getElementById('pixelfed-post').innerHTML = '<p>loading error</p>';
+    });
+
+    // Mastodon Script
+    const MASTODON_INSTANCE = 'mastodon.social'; 
+    const MASTODON_USER = 'username';
+    const mastodonRssUrl = `https://mastodon.social/@kvas.rss`;
+    const mastodonApiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(mastodonRssUrl)}`;
+
+    fetch(mastodonApiUrl)
+    .then(response => response.json())
+    .then(data => {
+        const container = document.getElementById('mastodon-post');
+        if (data.status === 'ok' && data.items.length > 0) {
+            const latestPost = data.items[0];
+            const rawContent = latestPost.content || latestPost.description;
+            const link = latestPost.link;
+
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = rawContent;
+
+            const imgElements = Array.from(tempDiv.querySelectorAll('img'));
+            imgElements.forEach(img => img.remove());
+
+            const textContent = tempDiv.innerHTML;
+
+            let galleryHtml = '';
+            const limitedImages = imgElements.slice(0, 4);
+            
+            if (limitedImages.length > 0) {
+                galleryHtml += '<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 15px;">';
+                limitedImages.forEach((img, index) => {
+                    const src = img.src;
+                    const alt = img.alt || `Mastodon Image ${index + 1}`;
+                    galleryHtml += `
+                    <div class="gallery-item" style="padding: 5px;">
+                        <img src="${src}" loading="lazy" alt="${alt}" class="gallery-img" style="height: 100px;" onclick="openModal(this)">
+                    </div>`;
+                });
+                galleryHtml += '</div>';
+            }
+
+            container.innerHTML = `
+                <h2 style="margin-top:0;">Latest from Mastodon</h2>
+                <div style="font-size: 16px; font-weight: bold; width: 100%; overflow: hidden; line-height: 1.5;">${textContent}</div>
+                ${galleryHtml}
+                <a href="${link}" target="_blank" style="display:inline-block; margin-top:15px;">goto Mastodon</a>
+            `;
+        } else {
+            container.innerHTML = '<p>no posts</p>';
+        }
+    })
+    .catch(error => {
+        document.getElementById('mastodon-post').innerHTML = '<p>loading error</p>';
+    });
+</script>
+        <hr>
+        
+        <p style="text-align: center; font-size: 15px;">
+            <a href="#">Back to top</a> | <a href="https://neocities.org/site/magicbrew">NeoCities</a>
+        </p>
+    </main>
+</div>
+
+<div id="imageModal" class="modal" onclick="closeModal()">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <img class="modal-content" id="img01">
+    <div id="caption-text"></div>
+</div>
+
+<script>
+    // Отримуємо елементи модального вікна
+    var modal = document.getElementById("imageModal");
+    var modalImg = document.getElementById("img01");
+    var captionText = document.getElementById("caption-text");
+
+    // Функція, що викликається при кліку на саме зображення
+    function openModal(imgElement) {
+        modal.style.display = "flex";
+        modalImg.src = imgElement.src;
+        captionText.innerHTML = imgElement.alt;
+    }
+
+    // Функція, що викликається при кліку на посилання "view_full.jpg"
+    function openModalFromLink(linkElement) {
+        // Знаходимо батьківський елемент .gallery-item
+        var galleryItem = linkElement.closest('.gallery-item');
+        // Знаходимо зображення всередині цього елемента
+        var imgElement = galleryItem.querySelector('.gallery-img');
+        
+        // Відкриваємо модалку, використовуючи src знайденого зображення
+        if (imgElement) {
+            modal.style.display = "flex";
+            modalImg.src = imgElement.src;
+            captionText.innerHTML = imgElement.alt || "Full View";
+        }
+    }
+
+    // Функція закриття
+    function closeModal() {
+        modal.style.display = "none";
+    }
+
+    // Закриття через Esc
+    document.addEventListener('keydown', function(event) {
+        if (event.key === "Escape") {
+            closeModal();
+        }
+    });
+</script>
+
+</body>
+</html>
