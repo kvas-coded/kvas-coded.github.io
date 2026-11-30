@@ -16,7 +16,6 @@
         'Stuff': 'Всяке',
         'Latest from my Pixelfed': 'Останнє з мого Pixelfed',
         'Latest from Mastodon': 'Останнє з Mastodon',
-        'Back to top': 'Нагору',
         'Hello, world!': 'Привіт, світ!'
         
     };
