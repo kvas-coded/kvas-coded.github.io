@@ -1,45 +1,75 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-  <meta charset="UTF-8">
-  <title>no magic :(</title>
-
-  <link rel="stylesheet" href="style2.css">
-
-  <link rel="icon" href="https://magicbrew.neocities.org/img/iconic.ico" type="image/x-icon">
-  <link rel="apple-touch-icon" sizes="180x180" href="https://magicbrew.neocities.org/img/iconic.ico">
-  <link rel="icon" type="image/png" sizes="32x32" href="https://magicbrew.neocities.org/img/iconic.ico">
-  <link rel="icon" type="image/png" sizes="16x16" href="https://magicbrew.neocities.org/img/iconic.ico">
-
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Tiny5&display=swap" rel="stylesheet">
-  
-  <style>
-    /* Фон сторінки */
-    body {
-      background-image: url('https://magicbrew.neocities.org/img/bg.jpg');
-      background-size: cover;
-      background-repeat: no-repeat;
-      background-attachment: fixed;
-      background-position: center;
-      margin: 0;
-      padding: 20px;
-      font-family: 'Tiny5', sans-serif;
-      font-size: 20px; /* Задає розмір шрифту для всієї сторінки */
-      color: rgba(221, 221, 221, 1);
-    }
-    </style>
-    
-  <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Not Found</title>
-  </head>
-  <body>
-    <h1 class="outlined-text">Page Not Found</h1>
-    <h2 class="outlined-text">:( im sorry guys there's nothin here</h2>
-  </body>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>no magic :( — magicbrew</title>
+
+    <!-- Shared site stylesheet (consistent layout, fonts, and colors with index.html) -->
+    <!-- Note: If you add subfolders later, change hrefs to "/style_v2.css", "/index.html", etc. -->
+    <link rel="stylesheet" href="style_v2.css">
+
+    <!-- Favicons -->
+    <link rel="icon" href="img/iconic.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" sizes="180x180" href="img/iconic.ico">
+</head>
+<body>
+
+<div class="frame-container">
+
+    <!-- ================= LEFT SIDEBAR (SHARED NAVIGATION) ================= -->
+    <aside class="sidebar">
+        <div class="avatar-box">
+            <img src="img/floaty.png" alt="Floaty character avatar">
+        </div>
+
+        <h2>Abracadabra, my fellow fellas!</h2>
+        <p>This is my personal homepage, still in progress of making. Be my guest!</p>
+
+        <!-- Site-wide navigation (no active link since this is a 404 page) -->
+        <nav aria-label="Main navigation">
+            <ul class="nav-list">
+                <li class="nav-item"><a href="index.html">Home</a></li>
+                <li class="nav-item"><a href="gallery2.html">Art Gallery</a></li>
+                <li class="nav-item"><a href="https://pixelfed.social/kvas" target="_blank" rel="noopener noreferrer">Photos on Pixelfed</a></li>
+                <li class="nav-item"><a href="wishlist.html">Wishlist</a></li>
+                <!-- Placeholder link until stuff.html is created -->
+                <li class="nav-item"><a href="#stuff-todo" title="Coming soon">Stuff</a></li>
+            </ul>
+        </nav>
+
+        <p class="sidebar-footer">Hello<br>world!</p>
+    </aside>
+
+    <!-- ================= RIGHT FRAME (404 MESSAGE) ================= -->
+    <main class="main-content" id="top">
+        <h1>404 — No Magic :(</h1>
+        <p>Looks like this spell fizzled out.</p>
+
+        <hr>
+
+        <!-- Framed 404 notice reusing the site's .feed-card box styling -->
+        <section class="feed-container" aria-label="Page not found notice">
+            <article class="feed-card">
+                <h2>Page Not Found</h2>
+                <p>:( im sorry guys there's nothin here</p>
+                <p>
+                    <a href="index.html">&larr; Return to Home</a> |
+                    <a href="gallery2.html">Visit Art Gallery</a>
+                </p>
+            </article>
+        </section>
+
+        <hr>
+
+        <!-- Page Footer -->
+        <footer class="page-footer">
+            <a href="#top">Back to top</a> |
+            <a href="https://neocities.org/site/magicbrew" target="_blank" rel="noopener noreferrer">NeoCities</a>
+        </footer>
+    </main>
+
+</div>
+
+</body>
 </html>

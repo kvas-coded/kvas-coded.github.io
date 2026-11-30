@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Wishlist — magicbrew</title>
+
+    <!-- Shared site stylesheet (layout, typography, borders & embed module styles) -->
+    <link rel="stylesheet" href="style_v2.css">
+
+    <!-- Favicons -->
+    <link rel="icon" href="img/iconic.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" sizes="180x180" href="img/iconic.ico">
+</head>
+<body>
+
+<div class="frame-container">
+
+    <!-- ================= LEFT SIDEBAR (SHARED NAVIGATION) ================= -->
+    <aside class="sidebar">
+        <div class="avatar-box">
+            <img src="img/floaty.png" alt="Floaty character avatar">
+        </div>
+
+        <h2>Abracadabra, my fellow fellas!</h2>
+        <p>This is my personal homepage, still in progress of making. Be my guest!</p>
+
+        <!-- Site-wide navigation (Wishlist marked active) -->
+        <nav aria-label="Main navigation">
+            <ul class="nav-list">
+                <li class="nav-item"><a href="index.html">Home</a></li>
+                <li class="nav-item"><a href="gallery2.html">Art Gallery</a></li>
+                <li class="nav-item"><a href="https://pixelfed.social/kvas" target="_blank" rel="noopener noreferrer">Photos on Pixelfed</a></li>
+                <li class="nav-item"><a href="wishlist.html" class="active">Wishlist</a></li>
+                <!-- Placeholder link until stuff.html is created -->
+                <li class="nav-item"><a href="#stuff-todo" title="Coming soon">Stuff</a></li>
+            </ul>
+        </nav>
+
+        <p class="sidebar-footer">Hello<br>world!</p>
+    </aside>
+
+    <!-- ================= RIGHT FRAME (FULL-SECTION WISHLIST EMBED) ================= -->
+    <main class="main-content main-content--fill" id="top">
+        <h1>Wishlist</h1>
+        <p>Stuff I'm dreaming about or saving up for.</p>
+
+        <hr>
+
+        <!-- Google Sheets Embedding Module (stretches to fill the entire section) -->
+        <section class="embed-module" aria-label="Embedded Google Sheets wishlist">
+            <div class="embed-header">
+                <h2>Live Sheet</h2>
+                <!-- Populated automatically once GOOGLE_SHEET_EMBED_URL is set below -->
+                <a id="sheet-direct-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open in Google Sheets &nearr;</a>
+            </div>
+
+            <div class="embed-frame-wrap" id="sheet-embed-wrap">
+                <!-- Fallback setup instructions shown until you paste your Google Sheet URL in the script below -->
+                <div class="embed-placeholder" id="sheet-setup-notice">
+                    <p><strong>Google Sheet not connected yet!</strong></p>
+                    <p>To connect your spreadsheet:</p>
+                    <ol>
+                        <li>Open your Google Sheet &rarr; <strong>File &rarr; Share &rarr; Publish to web</strong>.</li>
+                        <li>Choose <strong>Entire Document</strong> (or a single tab) and <strong>Web page</strong>, then click <strong>Publish</strong>.</li>
+                        <li>Copy the generated link and paste it into <code>GOOGLE_SHEET_EMBED_URL</code> in the script at the bottom of <code>wishlist.html</code>.</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- Page Footer -->
+        <footer class="page-footer">
+            <a href="#top">Back to top</a> |
+            <a href="https://neocities.org/site/magicbrew" target="_blank" rel="noopener noreferrer">NeoCities</a>
+        </footer>
+    </main>
+
+</div>
+
+<!-- ================= SCRIPTS: GOOGLE SHEETS EMBED LOADER ================= -->
+<script>
+    /* ----------------------------------------------------------------------
+       PASTE YOUR PUBLISHED GOOGLE SHEETS URL BETWEEN THE QUOTES BELOW:
+       Example: 'https://docs.google.com/spreadsheets/d/e/2PACX-.../pubhtml?widget=true&headers=false'
+       ---------------------------------------------------------------------- */
+    const GOOGLE_SHEET_EMBED_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ60o40B118pFStPpHNuIKOuIfFkq8BwEbN0zgeSOmZhVWAhz2fOLdXbEze0jWyI8Atuyb4pLrcKdqR/pubhtml?gid=1377368815&single=true';
+
+    (function initWishlistEmbed() {
+        const cleanUrl = GOOGLE_SHEET_EMBED_URL.trim();
+        if (!cleanUrl) return;
+
+        const wrap = document.getElementById('sheet-embed-wrap');
+        const directLink = document.getElementById('sheet-direct-link');
+
+        // Replace the setup notice with the live Google Sheets iframe
+        wrap.innerHTML = `
+            <iframe
+                class="embed-frame"
+                src="${cleanUrl}"
+                title="Wishlist Google Sheet"
+                loading="lazy">
+            </iframe>
+        `;
+
+        // Show the external "Open in Google Sheets" link in the module header
+        directLink.href = cleanUrl;
+        directLink.hidden = false;
+    })();
+</script>
+
+</body>
+</html>
