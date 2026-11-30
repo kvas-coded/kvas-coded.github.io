@@ -126,12 +126,10 @@ html, body {
 /* --- 7. MAIN CONTENT AREA (RIGHT FRAME) --- */
 .main-content {
     flex-grow: 1;
-    padding: 35px 40px;
+    padding: 40px;
     color: #ffffff;
     overflow-y: auto;
     scroll-behavior: smooth;
-    display: flex;
-    flex-direction: column;
     background-image: url('img/bgLR.jpg');
     background-size: cover;
     background-repeat: no-repeat;
@@ -187,14 +185,15 @@ a:hover {
 hr {
     border: 0;
     border-top: 2px dashed var(--main-orange);
-    margin: 24px 0;
-    flex-shrink: 0;
+    margin: 30px 0;
+    clear: both;
 }
 
 .page-footer {
     text-align: center;
     font-size: 15px;
     flex-shrink: 0;
+    padding-bottom: 10px;
 }
 
 /* --- 9. SOCIAL FEED CARDS (INDEX.HTML) --- */
@@ -202,25 +201,25 @@ hr {
     display: flex;
     gap: 24px;
     flex-wrap: wrap;
-    align-items: stretch;
+    align-items: flex-start; /* Keeps Mastodon speech bubble compact to its text height */
     justify-content: center;
-    flex: 1;
-    min-height: 62vh;
     width: 100%;
     max-width: 1200px;
-    margin: auto;
+    margin: 10px auto 20px auto;
 }
 
 .feed-card {
     flex: 1;
-    min-width: 320px;
-    min-height: 58vh;
+    min-width: 300px;
     border: var(--border-style);
     padding: 20px;
     background: rgba(0, 0, 0, 0.45);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+}
+
+/* Give the Pixelfed photos card more room so the 2x2 squares display big */
+#pixelfed-post {
+    flex: 1.45;
+    min-width: 360px;
 }
 
 .feed-body {
@@ -237,7 +236,6 @@ hr {
 
 .feed-external-link {
     display: inline-block;
-    align-self: flex-start;
     margin-top: 18px;
 }
 
@@ -247,12 +245,8 @@ hr {
     background-color: #ffffff;
     color: #111111;
     border: 3px solid #000000;
-    padding: 18px 20px;
-    margin: 12px 0 22px 14px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    padding: 14px 16px;
+    margin: 10px 6px 22px 10px;
     /* Crisp pixel-art corner notches + hard retro drop shadow */
     box-shadow:
         -3px 0 0 0 #ffffff,
@@ -330,7 +324,7 @@ hr {
 /* Compact 2x2 grid for social feed previews (large 1:1 square tiles) */
 .gallery-grid--compact {
     grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    gap: 14px;
     margin-top: 15px;
     width: 100%;
 }
@@ -346,7 +340,7 @@ hr {
 }
 
 .gallery-item--compact {
-    padding: 4px;
+    padding: 5px;
     aspect-ratio: 1 / 1;
     width: 100%;
 }
@@ -511,9 +505,8 @@ hr {
         padding: 25px 20px;
     }
 
-    .feed-container,
-    .feed-card {
-        min-height: auto;
+    #pixelfed-post {
+        min-width: 100%;
     }
 
     .embed-module {
