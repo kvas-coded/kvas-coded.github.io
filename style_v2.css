@@ -90,7 +90,7 @@ html, body {
     height: 100%;
     object-fit: contain;
     image-rendering: pixelated;
-    background: transparent;
+    background: #cccccc59;
 }
 
 .sidebar-footer {
