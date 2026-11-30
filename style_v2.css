@@ -227,6 +227,65 @@ hr {
     margin-top: 15px;
 }
 
+/* --- 9B. PIXELATED WHITE SPEECH BUBBLE (MASTODON POST BACKDROP) --- */
+.speech-bubble {
+    position: relative;
+    background: #ffffff;
+    color: #111111;
+    border: 2px solid #000000;
+    padding: 14px 16px;
+    margin: 12px 0 0 12px; /* Leaves left clearance for the stepped pixel tail */
+    box-shadow: 4px 4px 0 0 rgba(0, 0, 0, 0.35);
+}
+
+/* Stepped 4px pixel-grid outline for the speech bubble pointer (left edge) */
+.speech-bubble::before {
+    content: "";
+    position: absolute;
+    top: 16px;
+    left: -12px;
+    width: 12px;
+    height: 16px;
+    background:
+        linear-gradient(#000000, #000000) 8px 0 / 4px 4px no-repeat,
+        linear-gradient(#000000, #000000) 4px 4px / 4px 4px no-repeat,
+        linear-gradient(#000000, #000000) 0 8px / 4px 4px no-repeat,
+        linear-gradient(#000000, #000000) 4px 12px / 8px 4px no-repeat;
+}
+
+/* White pixel fill inside the tail, bridging cleanly across the 2px left border */
+.speech-bubble::after {
+    content: "";
+    position: absolute;
+    top: 20px;
+    left: -8px;
+    width: 10px;
+    height: 8px;
+    background:
+        linear-gradient(#ffffff, #ffffff) 4px 0 / 6px 4px no-repeat,
+        linear-gradient(#ffffff, #ffffff) 0 4px / 10px 4px no-repeat;
+}
+
+/* Crisp dark text without drop-shadow inside the white speech bubble */
+.speech-bubble p,
+.speech-bubble .feed-body {
+    color: #111111;
+    text-shadow: none;
+}
+
+.speech-bubble p:last-child {
+    margin-bottom: 0;
+}
+
+.speech-bubble a {
+    color: var(--dark-green);
+}
+
+.speech-bubble a:hover {
+    background-color: var(--main-orange);
+    color: #ffffff;
+}
+
 /* --- 10. IMAGE GALLERY GRID (SHARED BY FEEDS & GALLERY PAGES) --- */
 .gallery-grid {
     display: grid;
@@ -235,7 +294,7 @@ hr {
     margin-top: 20px;
 }
 
-/* Compact 2-column grid for multi-image Mastodon posts */
+/* Compact 2x2 grid for multi-image social feed previews */
 .gallery-grid--compact {
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;
@@ -272,7 +331,7 @@ hr {
 }
 
 .gallery-item--compact .gallery-img {
-    height: 100px;
+    height: 110px;
     margin-bottom: 0;
 }
 
