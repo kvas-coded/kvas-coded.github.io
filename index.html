@@ -31,7 +31,6 @@
                 <li class="nav-item"><a href="index.html" class="active">Home</a></li>
                 <li class="nav-item"><a href="gallery2.html">Art Gallery</a></li>
                 <li class="nav-item"><a href="wishlist.html">Wishlist</a></li>
-                <!-- Placeholder link until stuff.html is created -->
                 <li class="nav-item"><a href="#stuff-todo" title="Coming soon">Stuff</a></li>
             </ul>
         </nav>
@@ -46,7 +45,7 @@
 
         <hr>
 
-        <!-- Live Social Feeds (Pixelfed & Mastodon via rss2json) -->
+        <!-- Live Social Feeds -->
         <section class="feed-container" aria-label="Latest social updates">
             <article id="pixelfed-post" class="feed-card">
                 <h2>Latest from my Pixelfed</h2>
@@ -66,7 +65,7 @@
         <!-- Page Footer -->
         <footer class="page-footer">
             <a href="#top">Back to top</a> |
-            <a href="https://neocities.org/site/magicbrew" target="_blank" rel="noopener noreferrer" title="I'm on Github now, but I left this here for history">NeoCities</a>
+            <a href="https://neocities.org/site/magicbrew" target="_blank" rel="noopener noreferrer">NeoCities</a>
         </footer>
     </main>
 
@@ -82,32 +81,36 @@
 <!-- ================= SCRIPTS: SOCIAL FEEDS & LIGHTBOX ================= -->
 <script>
     /* ----------------------------------------------------------------------
-       1. PIXELFED LATEST FEED LOADER (COLLECTS UP TO 4 PICTURES IN 2x2 SQUARES)
+       1. PIXELFED LATEST FEED LOADER (4 PICTURES IN 2x2 SQUARES + CACHE BUST)
        ---------------------------------------------------------------------- */
     const PIXELFED_INSTANCE = 'pixelfed.social';
     const PIXELFED_USER = 'kvas';
-    const pixelfedAtomUrl = `https://${PIXELFED_INSTANCE}/users/${PIXELFED_USER}.atom`;
+    // Cache-busting query string forces rss2json to fetch fresh Atom items
+    const pixelfedAtomUrl = `https://${PIXELFED_INSTANCE}/users/${PIXELFED_USER}.atom?_=${Date.now()}`;
     const pixelfedApiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(pixelfedAtomUrl)}`;
 
-    fetch(pixelfedApiUrl)
+    fetch(pixelfedApiUrl, { cache: 'no-store' })
         .then(response => response.json())
         .then(data => {
             const container = document.getElementById('pixelfed-post');
 
             if (data.status === 'ok' && data.items.length > 0) {
-                const latestPost = data.items[0];
+                // Sort newest-first by pubDate just in case feed order varies
+                const sortedItems = [...data.items].sort(
+                    (a, b) => new Date(b.pubDate) - new Date(a.pubDate)
+                );
+
+                const latestPost = sortedItems[0];
                 const rawContent = latestPost.content || latestPost.description || '';
                 const link = latestPost.link;
 
-                // Extract caption text from the latest post (stripping embedded <img> tags)
                 const latestDiv = document.createElement('div');
                 latestDiv.innerHTML = rawContent;
                 Array.from(latestDiv.querySelectorAll('img')).forEach(img => img.remove());
                 const textContent = latestDiv.innerHTML;
 
-                // Gather up to 4 images across recent Pixelfed posts
                 const collectedImages = [];
-                for (const item of data.items) {
+                for (const item of sortedItems) {
                     if (collectedImages.length >= 4) break;
 
                     const tempDiv = document.createElement('div');
@@ -135,7 +138,6 @@
                     }
                 }
 
-                // Render the 4 pictures in a 2x2 grid of large squares
                 let galleryHtml = '';
                 if (collectedImages.length > 0) {
                     galleryHtml += '<div class="gallery-grid gallery-grid--compact">';
@@ -163,69 +165,79 @@
         });
 
     /* ----------------------------------------------------------------------
-       2. MASTODON LATEST POST LOADER (WRAPPED IN PIXELATED SPEECH BUBBLE)
+       2. MASTODON LATEST POST LOADER (DIRECT PUBLIC API — NO RSS2JSON CACHE)
        ---------------------------------------------------------------------- */
     const MASTODON_INSTANCE = 'mastodon.social';
     const MASTODON_USER = 'kvas';
-    const mastodonRssUrl = `https://${MASTODON_INSTANCE}/@${MASTODON_USER}.rss`;
-    const mastodonApiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(mastodonRssUrl)}`;
 
-    fetch(mastodonApiUrl)
-        .then(response => response.json())
-        .then(data => {
-            const container = document.getElementById('mastodon-post');
+    async function loadLatestMastodonPost() {
+        const container = document.getElementById('mastodon-post');
 
-            if (data.status === 'ok' && data.items.length > 0) {
-                const latestPost = data.items[0];
-                const rawContent = latestPost.content || latestPost.description || '';
-                const link = latestPost.link;
+        try {
+            // Step 1: Resolve username to numeric Mastodon account ID
+            const lookupRes = await fetch(
+                `https://${MASTODON_INSTANCE}/api/v1/accounts/lookup?acct=${encodeURIComponent(MASTODON_USER)}`,
+                { cache: 'no-store' }
+            );
+            if (!lookupRes.ok) throw new Error('Account lookup failed');
+            const account = await lookupRes.json();
 
-                // Parse HTML content to separate attached images from post text
-                const tempDiv = document.createElement('div');
-                tempDiv.innerHTML = rawContent;
+            // Step 2: Fetch the single most recent original public status directly
+            const statusRes = await fetch(
+                `https://${MASTODON_INSTANCE}/api/v1/accounts/${account.id}/statuses?limit=1&exclude_replies=true&exclude_reblogs=true`,
+                { cache: 'no-store' }
+            );
+            if (!statusRes.ok) throw new Error('Status fetch failed');
+            const statuses = await statusRes.json();
 
-                const imgElements = Array.from(tempDiv.querySelectorAll('img'));
-                imgElements.forEach(img => img.remove());
-
-                const textContent = tempDiv.innerHTML;
-
-                // Display up to 4 images in a 2x2 square grid
-                let galleryHtml = '';
-                const limitedImages = imgElements.slice(0, 4);
-
-                if (limitedImages.length > 0) {
-                    galleryHtml += '<div class="gallery-grid gallery-grid--compact">';
-                    limitedImages.forEach((img, index) => {
-                        const alt = img.alt || `Mastodon Image ${index + 1}`;
-                        galleryHtml += `
-                            <div class="gallery-item gallery-item--compact">
-                                <img src="${img.src}" loading="lazy" alt="${alt}" class="gallery-img" onclick="openModal(this)">
-                            </div>`;
-                    });
-                    galleryHtml += '</div>';
-                }
-
-                container.innerHTML = `
-                    <h2>Latest from Mastodon</h2>
-                    <div class="speech-bubble">
-                        <div class="feed-body feed-body--bold">${textContent}</div>
-                        ${galleryHtml}
-                    </div>
-                    <a href="${link}" target="_blank" rel="noopener noreferrer" class="feed-external-link">goto Mastodon</a>
-                `;
-            } else {
+            if (!statuses || statuses.length === 0) {
                 container.innerHTML = `
                     <h2>Latest from Mastodon</h2>
                     <div class="speech-bubble"><p>no posts</p></div>
                 `;
+                return;
             }
-        })
-        .catch(() => {
-            document.getElementById('mastodon-post').innerHTML = `
+
+            const latestPost = statuses[0];
+            const textContent = latestPost.content || '';
+            const link = latestPost.url || `https://${MASTODON_INSTANCE}/@${MASTODON_USER}`;
+
+            // Render up to 4 attached images if present on the status
+            const mediaImages = (latestPost.media_attachments || [])
+                .filter(item => item.type === 'image')
+                .slice(0, 4);
+
+            let galleryHtml = '';
+            if (mediaImages.length > 0) {
+                galleryHtml += '<div class="gallery-grid gallery-grid--compact">';
+                mediaImages.forEach((media, index) => {
+                    const src = media.preview_url || media.url;
+                    const alt = media.description || `Mastodon Image ${index + 1}`;
+                    galleryHtml += `
+                        <div class="gallery-item gallery-item--compact">
+                            <img src="${src}" loading="lazy" alt="${alt}" class="gallery-img" onclick="openModal(this)">
+                        </div>`;
+                });
+                galleryHtml += '</div>';
+            }
+
+            container.innerHTML = `
+                <h2>Latest from Mastodon</h2>
+                <div class="speech-bubble">
+                    <div class="feed-body feed-body--bold">${textContent}</div>
+                    ${galleryHtml}
+                </div>
+                <a href="${link}" target="_blank" rel="noopener noreferrer" class="feed-external-link">goto Mastodon</a>
+            `;
+        } catch (err) {
+            container.innerHTML = `
                 <h2>Latest from Mastodon</h2>
                 <div class="speech-bubble"><p>loading error</p></div>
             `;
-        });
+        }
+    }
+
+    loadLatestMastodonPost();
 
     /* ----------------------------------------------------------------------
        3. LIGHTBOX MODAL CONTROLS
@@ -234,7 +246,6 @@
     const modalImg = document.getElementById('img01');
     const captionText = document.getElementById('caption-text');
 
-    // Opens the lightbox when clicking directly on a thumbnail
     function openModal(imgElement) {
         modal.style.display = 'flex';
         modalImg.src = imgElement.src;
@@ -242,7 +253,6 @@
         captionText.textContent = imgElement.alt || 'Full View';
     }
 
-    // Opens the lightbox when clicking the "open full" text link under an image
     function openModalFromLink(linkElement) {
         const galleryItem = linkElement.closest('.gallery-item');
         const imgElement = galleryItem ? galleryItem.querySelector('.gallery-img') : null;
@@ -251,20 +261,17 @@
         }
     }
 
-    // Closes the lightbox
     function closeModal() {
         modal.style.display = 'none';
         modalImg.src = '';
     }
 
-    // Closes modal only if clicking the dark backdrop (not the enlarged image itself)
     function handleModalBackdropClick(event) {
         if (event.target === modal) {
             closeModal();
         }
     }
 
-    // Allow closing with the Escape key
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape' && modal.style.display === 'flex') {
             closeModal();
