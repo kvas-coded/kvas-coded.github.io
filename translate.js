@@ -17,6 +17,8 @@
         'Latest from my Pixelfed': 'Останнє з мого Pixelfed',
         'Latest from Mastodon': 'Останнє з Mastodon',
         'Back to top': 'Нагору'
+        'Hello, world!': 'Привіт, світ!'
+        
     };
 
     let currentLang = localStorage.getItem(STORAGE_KEY) || SOURCE_LANG;
