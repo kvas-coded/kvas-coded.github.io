@@ -1,16 +1,30 @@
 (function () {
     const SOURCE_LANG = 'en';
-    const TARGET_LANG = 'uk'; // Change to 'pl', 'de', 'es', etc. as needed
+    const TARGET_LANG = 'uk';
     const STORAGE_KEY = 'magicbrew_lang';
     const CACHE_KEY = 'magicbrew_tr_cache_v1';
+
+    // =========================================================================
+    // ADD YOUR MANUAL TRANSLATIONS HERE ('Exact English text': 'Custom translation')
+    // =========================================================================
+    const MANUAL_TRANSLATIONS = {
+        'Abracadabra, my fellow fellas!': 'Абракадабра, мої любі друзі!',
+        'All things kvas!': 'Усе про мене!',
+        'Art Gallery': 'Арт-галерея',
+        'Wishlist': 'Вішліст',
+        'Stuff': 'Всяке',
+        'Latest from my Pixelfed': 'Останнє з мого Pixelfed',
+        'Latest from Mastodon': 'Останнє з Mastodon',
+        'Back to top': 'Нагору'
+    };
 
     let currentLang = localStorage.getItem(STORAGE_KEY) || SOURCE_LANG;
     let cache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
     const originalTexts = new WeakMap();
 
-    // 1. Inject the retro toggle button into the sidebar automatically
     function mountToggleButton() {
-        const sidebar = document.querySelector('.sidebar');
+        // Supports both the standard .sidebar and gallery2.html's .sidebar-scroll
+        const sidebar = document.querySelector('.sidebar-scroll') || document.querySelector('.sidebar');
         if (!sidebar) return;
 
         const btn = document.createElement('button');
@@ -33,7 +47,6 @@
         sidebar.appendChild(btn);
     }
 
-    // 2. Collect visible text nodes (skipping scripts, styles, and live social feeds)
     function getTranslatableNodes() {
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
             acceptNode(node) {
@@ -63,12 +76,21 @@
         return nodes;
     }
 
-    // 3. Translate a single string with localStorage caching
     async function translateString(text) {
         const trimmed = text.trim();
-        const cacheId = `${TARGET_LANG}:${trimmed}`;
-        if (cache[cacheId]) return text.replace(trimmed, cache[cacheId]);
 
+        // 1. Check your manual dictionary first (always wins over auto-cache)
+        if (Object.prototype.hasOwnProperty.call(MANUAL_TRANSLATIONS, trimmed)) {
+            return text.replace(trimmed, MANUAL_TRANSLATIONS[trimmed]);
+        }
+
+        // 2. Otherwise check localStorage auto-translation cache
+        const cacheId = `${TARGET_LANG}:${trimmed}`;
+        if (cache[cacheId]) {
+            return text.replace(trimmed, cache[cacheId]);
+        }
+
+        // 3. Fall back to automatic API translation
         try {
             const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=${SOURCE_LANG}|${TARGET_LANG}`;
             const res = await fetch(url);
@@ -81,12 +103,11 @@
                 return text.replace(trimmed, translated);
             }
         } catch (e) {
-            // Fall back silently to original text on network error
+            // Keep original text on network error
         }
         return text;
     }
 
-    // 4. Apply selected language to the current page
     async function applyLanguage(lang) {
         const nodes = getTranslatableNodes();
         document.documentElement.lang = lang;
