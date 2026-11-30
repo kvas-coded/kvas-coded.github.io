@@ -8,6 +8,7 @@
     // ADD YOUR MANUAL TRANSLATIONS HERE ('Exact English text': 'Custom translation')
     // =========================================================================
     const MANUAL_TRANSLATIONS = {
+        'Home' : 'Головна',
         'Abracadabra, my fellow fellas!': 'Абракадабра, мої любі друзі!',
         'All things kvas!': 'Усе про мене!',
         'Art Gallery': 'Арт-галерея',
