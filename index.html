@@ -49,11 +49,15 @@
         <!-- Live Social Feeds (Pixelfed & Mastodon via rss2json) -->
         <section class="feed-container" aria-label="Latest social updates">
             <article id="pixelfed-post" class="feed-card">
+                <h2>Latest from my Pixelfed</h2>
                 <p>loading Pixelfed...</p>
             </article>
 
             <article id="mastodon-post" class="feed-card">
-                <p>loading Mastodon...</p>
+                <h2>Latest from Mastodon</h2>
+                <div class="speech-bubble">
+                    <p>loading Mastodon...</p>
+                </div>
             </article>
         </section>
 
@@ -78,7 +82,7 @@
 <!-- ================= SCRIPTS: SOCIAL FEEDS & LIGHTBOX ================= -->
 <script>
     /* ----------------------------------------------------------------------
-       1. PIXELFED LATEST FEED LOADER (COLLECTS UP TO 4 PICTURES IN 2x2 GRID)
+       1. PIXELFED LATEST FEED LOADER (COLLECTS UP TO 4 PICTURES IN 2x2 SQUARES)
        ---------------------------------------------------------------------- */
     const PIXELFED_INSTANCE = 'pixelfed.social';
     const PIXELFED_USER = 'kvas';
@@ -131,7 +135,7 @@
                     }
                 }
 
-                // Render the 4 pictures in a compact 2x2 grid
+                // Render the 4 pictures in a 2x2 grid of large squares
                 let galleryHtml = '';
                 if (collectedImages.length > 0) {
                     galleryHtml += '<div class="gallery-grid gallery-grid--compact">';
@@ -151,11 +155,11 @@
                     <a href="${link}" target="_blank" rel="noopener noreferrer" class="feed-external-link">goto Pixelfed</a>
                 `;
             } else {
-                container.innerHTML = '<p>no posts</p>';
+                container.innerHTML = '<h2>Latest from my Pixelfed</h2><p>no posts</p>';
             }
         })
         .catch(() => {
-            document.getElementById('pixelfed-post').innerHTML = '<p>loading error</p>';
+            document.getElementById('pixelfed-post').innerHTML = '<h2>Latest from my Pixelfed</h2><p>loading error</p>';
         });
 
     /* ----------------------------------------------------------------------
@@ -185,7 +189,7 @@
 
                 const textContent = tempDiv.innerHTML;
 
-                // Display up to 4 images in a compact 2x2 grid
+                // Display up to 4 images in a 2x2 square grid
                 let galleryHtml = '';
                 const limitedImages = imgElements.slice(0, 4);
 
@@ -210,11 +214,17 @@
                     <a href="${link}" target="_blank" rel="noopener noreferrer" class="feed-external-link">goto Mastodon</a>
                 `;
             } else {
-                container.innerHTML = '<p>no posts</p>';
+                container.innerHTML = `
+                    <h2>Latest from Mastodon</h2>
+                    <div class="speech-bubble"><p>no posts</p></div>
+                `;
             }
         })
         .catch(() => {
-            document.getElementById('mastodon-post').innerHTML = '<p>loading error</p>';
+            document.getElementById('mastodon-post').innerHTML = `
+                <h2>Latest from Mastodon</h2>
+                <div class="speech-bubble"><p>loading error</p></div>
+            `;
         });
 
     /* ----------------------------------------------------------------------
