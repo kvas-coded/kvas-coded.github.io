@@ -47,17 +47,36 @@
 
         <!-- Live Social Feeds -->
         <section class="feed-container" aria-label="Latest social updates">
+            <!-- Left Column: Pixelfed 2x2 Photo Grid -->
             <article id="pixelfed-post" class="feed-card">
                 <h2>Latest from my Pixelfed</h2>
                 <p>loading Pixelfed...</p>
             </article>
 
-            <article id="mastodon-post" class="feed-card">
-                <h2>Latest from Mastodon</h2>
-                <div class="speech-bubble">
-                    <p>loading Mastodon...</p>
-                </div>
-            </article>
+            <!-- Right Column: Mastodon Speech Bubble + SoundCloud Embed Stacked -->
+            <div class="feed-column">
+                <article id="mastodon-post" class="feed-card">
+                    <h2>Latest from Mastodon</h2>
+                    <div class="speech-bubble">
+                        <p>loading Mastodon...</p>
+                    </div>
+                </article>
+
+                <article id="soundcloud-post" class="feed-card">
+                    <h2>Latest from SoundCloud</h2>
+                    <div class="sc-embed-wrap" id="soundcloud-embed-wrap">
+                        <!-- Fallback setup instructions shown until you paste your SoundCloud URL in the script below -->
+                        <div class="sc-embed-placeholder" id="soundcloud-setup-notice">
+                            <p><strong>SoundCloud not connected yet!</strong></p>
+                            <ol>
+                                <li>Open your track or profile on SoundCloud &rarr; <strong>Share &rarr; Embed</strong> (or copy the page URL).</li>
+                                <li>Paste the <code>iframe src</code> or track/profile link into <code>SOUNDCLOUD_EMBED_URL</code> in the script at the bottom of <code>index.html</code>.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <a id="soundcloud-direct-link" href="https://soundcloud.com" target="_blank" rel="noopener noreferrer" class="feed-external-link">goto SoundCloud</a>
+                </article>
+            </div>
         </section>
 
         <hr>
@@ -78,7 +97,7 @@
     <div id="caption-text"></div>
 </div>
 
-<!-- ================= SCRIPTS: SOCIAL FEEDS & LIGHTBOX ================= -->
+<!-- ================= SCRIPTS: SOCIAL FEEDS, SOUNDCLOUD & LIGHTBOX ================= -->
 <script>
     /* ----------------------------------------------------------------------
        1. PIXELFED LATEST FEED LOADER (4 PICTURES IN 2x2 SQUARES + CACHE BUST)
@@ -240,7 +259,46 @@
     loadLatestMastodonPost();
 
     /* ----------------------------------------------------------------------
-       3. LIGHTBOX MODAL CONTROLS
+       3. SOUNDCLOUD EMBED LOADER (PASTE YOUR TRACK/PROFILE OR EMBED URL BELOW)
+       ---------------------------------------------------------------------- */
+    const SOUNDCLOUD_EMBED_URL = '';
+
+    (function initSoundCloudEmbed() {
+        const cleanUrl = SOUNDCLOUD_EMBED_URL.trim();
+        if (!cleanUrl) return;
+
+        const wrap = document.getElementById('soundcloud-embed-wrap');
+        const directLink = document.getElementById('soundcloud-direct-link');
+
+        let playerSrc = cleanUrl;
+        let externalHref = cleanUrl;
+
+        if (!cleanUrl.includes('w.soundcloud.com/player')) {
+            playerSrc = `https://w.soundcloud.com/player/?url=${encodeURIComponent(cleanUrl)}&color=%23ff6600&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false`;
+        } else {
+            try {
+                const parsed = new URL(cleanUrl);
+                const innerUrl = parsed.searchParams.get('url');
+                if (innerUrl) externalHref = innerUrl;
+            } catch (e) {}
+        }
+
+        wrap.innerHTML = `
+            <iframe
+                class="sc-embed-frame"
+                scrolling="no"
+                allow="autoplay"
+                src="${playerSrc}"
+                title="Latest from SoundCloud"
+                loading="lazy">
+            </iframe>
+        `;
+
+        directLink.href = externalHref;
+    })();
+
+    /* ----------------------------------------------------------------------
+       4. LIGHTBOX MODAL CONTROLS
        ---------------------------------------------------------------------- */
     const modal = document.getElementById('imageModal');
     const modalImg = document.getElementById('img01');
