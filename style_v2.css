@@ -96,6 +96,12 @@ html, body {
 .sidebar-footer {
     font-size: 10px;
     margin-top: 25px;
+.view-counter {
+    font-size: 10px;
+    margin-top: 8px;
+    color: var(--main-green);
+    text-shadow: var(--text-outline);
+}
 }
 
 /* Language Switcher Button in Sidebar (injected by translate.js) */
