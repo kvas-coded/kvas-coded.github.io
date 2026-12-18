@@ -13,6 +13,7 @@
         'All things kvas!': 'Усе про мене!',
         'Art Gallery': 'Арт-галерея',
         'Wishlist': 'Вішліст',
+        'ReWish' : 'РеВіш',
         'Stuff': 'Всяке',
         'Latest from my Pixelfed': 'Останнє з мого Pixelfed',
         'Latest from Mastodon': 'Останнє з Mastodon',
