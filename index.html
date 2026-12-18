@@ -338,6 +338,33 @@
             closeModal();
         }
     });
+    /* ----------------------------------------------------------------------
+   5. WEEKLY VIEW COUNTER (GOOGLE SHEETS + APPS SCRIPT)
+   ---------------------------------------------------------------------- */
+const VIEW_COUNTER_URL = 'https://script.google.com/macros/s/AKfycbwdUgER7s_sDyFbAGnhVHfZfQIv2sasYiTRtqVqc677vVedOsxpNOgEtFgMknlutbJxWw/exec';
+
+(function loadWeeklyViews() {
+    const countEl = document.getElementById('weekly-views-count');
+    if (!countEl || !VIEW_COUNTER_URL.includes('script.google.com')) return;
+
+    // Only increment once per browser session so refreshes don't inflate the count
+    const alreadyCounted = sessionStorage.getItem('magicbrew_counted');
+    const requestUrl = alreadyCounted
+        ? `${VIEW_COUNTER_URL}?mode=read`
+        : VIEW_COUNTER_URL;
+
+    fetch(requestUrl)
+        .then(res => res.json())
+        .then(data => {
+            if (typeof data.views === 'number') {
+                countEl.textContent = data.views;
+                sessionStorage.setItem('magicbrew_counted', '1');
+            }
+        })
+        .catch(() => {
+            countEl.textContent = '—';
+        });
+})();
 </script>
 <script src="translate.js"></script>
 </body>
